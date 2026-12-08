@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="株レーダー" />
+  <title>株レーダー JP — 日本株ニュース＆適時開示</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="brand-logo" src="/static/icons/icon.svg" alt="株レーダー" />
+        <div style="min-width:0">
+          <div class="brand-title">
+            株レーダー <span class="brand-badge">JP</span>
+          </div>
+          <div class="brand-sub" id="lastUpdated">更新確認中…</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn ai-btn" id="btnBatchAi" title="重要ニュースをまとめてAI分析">
+          <span>✦</span><span class="btn-label">AI一括</span>
+        </button>
+        <button class="icon-btn primary" id="btnRefresh" title="最新情報を取得">
+          <span id="refreshIcon">↻</span><span class="btn-label">更新</span>
+        </button>
+        <button class="icon-btn" id="btnMobile" title="スマホでアプリ化・QR表示">
+          <span>📱</span><span class="btn-label">スマホ</span>
+        </button>
+        <button class="icon-btn" id="btnTheme" title="ライト/ダーク切替">☀</button>
+        <button class="icon-btn" id="btnSettings" title="設定・ソース状況">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Desktop Category Tabs -->
+    <nav class="desktop-tabs" id="desktopTabs" aria-label="情報源カテゴリ">
+      <button class="cat-tab active" data-cat="all">すべて <span class="cat-count" id="cnt-all">0</span></button>
+      <button class="cat-tab" data-cat="tdnet">📄 適時開示 (TDnet) <span class="cat-count" id="cnt-tdnet">0</span></button>
+      <button class="cat-tab" data-cat="news">📰 新聞・経済ニュース <span class="cat-count" id="cnt-news">0</span></button>
+      <button class="cat-tab" data-cat="edinet">🏛 EDINET <span class="cat-count" id="cnt-edinet">0</span></button>
+      <button class="cat-tab" data-cat="prtimes">📣 PR TIMES <span class="cat-count" id="cnt-prtimes">0</span></button>
+      <button class="cat-tab" data-cat="saved">⭐ 監視・保存 <span class="cat-count" id="cnt-saved">0</span></button>
+    </nav>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="サマリー指標">
+      <button class="kpi-card" id="kpiAll">
+        <div class="kpi-label">本日の収集</div>
+        <div class="kpi-value" id="kpiTodayVal">-</div>
+      </button>
+      <button class="kpi-card" id="kpiHigh">
+        <div class="kpi-label">★4以上 重要</div>
+        <div class="kpi-value warn" id="kpiHighVal">-</div>
+      </button>
+      <button class="kpi-card" id="kpiPos">
+        <div class="kpi-label">好材料</div>
+        <div class="kpi-value pos" id="kpiPosVal">-</div>
+      </button>
+      <button class="kpi-card" id="kpiNeg">
+        <div class="kpi-label">悪材料</div>
+        <div class="kpi-value neg" id="kpiNegVal">-</div>
+      </button>
+    </section>
+
+    <!-- Search & Sort Controls -->
+    <section class="controls-row">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" class="search-input" type="search" placeholder="銘柄コード(例:7203)・社名・キーワードで検索…" autocomplete="off" />
+        <button id="searchClear" class="search-clear" title="クリア">✕</button>
+      </div>
+      <select id="sortSelect" class="select-pill" aria-label="並び替え">
+        <option value="latest">新着順</option>
+        <option value="importance">重要度順</option>
+      </select>
+      <select id="importanceSelect" class="select-pill" aria-label="重要度フィルタ">
+        <option value="1">全重要度</option>
+        <option value="3">★3以上</option>
+        <option value="4">★4以上のみ</option>
+        <option value="5">★5 最重要のみ</option>
+      </select>
+    </section>
+
+    <!-- Catalyst Tag Chips -->
+    <section class="chip-bar" id="tagBar" aria-label="材料タグフィルタ">
+      <button class="chip active" data-tag="">すべて</button>
+      <button class="chip chip-pos" data-tag="上方修正">上方修正</button>
+      <button class="chip chip-pos" data-tag="自社株買い">自社株買い</button>
+      <button class="chip chip-pos" data-tag="増配・特別配当">増配</button>
+      <button class="chip chip-pos" data-tag="TOB・M&A">TOB・M&amp;A</button>
+      <button class="chip" data-tag="決算">決算</button>
+      <button class="chip" data-tag="大量保有">大量保有</button>
+      <button class="chip chip-pos" data-tag="提携・受注">提携・受注</button>
+      <button class="chip chip-pos" data-tag="株式分割">株式分割</button>
+      <button class="chip chip-pos" data-tag="新製品・承認">新製品・承認</button>
+      <button class="chip chip-neg" data-tag="下方修正">下方修正</button>
+      <button class="chip chip-neg" data-tag="希薄化・増資">希薄化・増資</button>
+      <button class="chip chip-neg" data-tag="減配・無配">減配・無配</button>
+      <button class="chip chip-neg" data-tag="不祥事・リスク">不祥事・リスク</button>
+      <button class="chip" data-tag="マクロ・日銀">マクロ・日銀</button>
+    </section>
+
+    <!-- Watchlist / Bookmarks Panel (shown in saved tab) -->
+    <section class="watchlist-panel" id="watchlistPanel">
+      <div class="watchlist-top">
+        <div class="seg-toggle">
+          <button class="seg-btn active" id="segWatch">監視銘柄</button>
+          <button class="seg-btn" id="segBookmarks">保存済み</button>
+        </div>
+        <div style="display:flex;gap:6px;flex:1;min-width:180px;">
+          <input id="watchCodeInput" class="search-input" style="padding-left:10px;height:34px;" placeholder="銘柄コード追加 (例: 7203, 6758)" />
+          <button class="icon-btn primary" style="height:34px;" id="btnAddWatch">追加</button>
+        </div>
+      </div>
+      <div class="watch-chips" id="watchChips"></div>
+    </section>
+
+    <!-- Info Banner (e.g. EDINET API key hint or PWA install banner) -->
+    <div class="info-banner" id="infoBanner">
+      <span id="infoBannerText"></span>
+      <button class="icon-btn" style="height:28px;font-size:11px;" id="infoBannerBtn">設定を開く</button>
+    </div>
+
+    <!-- Feed Cards -->
+    <section class="feed-list" id="feedList" aria-live="polite">
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="モバイルメニュー">
+    <button class="bnav-btn active" data-cat="all">
+      <span class="bnav-icon">⚡</span><span>すべて</span>
+    </button>
+    <button class="bnav-btn" data-cat="tdnet">
+      <span class="bnav-icon">📄</span><span>適時開示</span>
+    </button>
+    <button class="bnav-btn" data-cat="news">
+      <span class="bnav-icon">📰</span><span>ニュース</span>
+    </button>
+    <button class="bnav-btn" data-cat="edinet">
+      <span class="bnav-icon">🏛</span><span>EDINET</span>
+    </button>
+    <button class="bnav-btn" data-cat="prtimes">
+      <span class="bnav-icon">📣</span><span>プレス</span>
+    </button>
+    <button class="bnav-btn" data-cat="saved">
+      <span class="bnav-icon">⭐</span><span>保存/監視</span>
+    </button>
+  </nav>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="設定">
+      <div class="modal-header">
+        <div class="modal-title">⚙ 設定・AI分析・データソース状況</div>
+        <button class="modal-close" data-close="settingsModal">✕</button>
+      </div>
+
+      <div class="form-section">
+        <div class="section-title">✦ AI 一言要約＆株価インパクト分析</div>
+        <div class="field">
+          <label for="setAiProvider">AIエンジン</label>
+          <select id="setAiProvider">
+            <option value="auto">自動（Gemini API優先／未設定ならローカルOllama）</option>
+            <option value="gemini">Gemini API（Google AI Studio・無料枠あり）</option>
+            <option value="ollama">ローカル Ollama（無料・完全ローカル）</option>
+            <option value="rule_only">オフ（ルールベース材料判定のみ）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="setGeminiKey">Gemini APIキー <span id="geminiKeyBadge" style="color:var(--pos)"></span></label>
+          <input id="setGeminiKey" type="password" placeholder="AIza..." autocomplete="off" />
+          <div class="field-hint">
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> で無料キーを取得できます。
+          </div>
+        </div>
+        <div class="field">
+          <label for="setGeminiModel">Gemini モデル</label>
+          <select id="setGeminiModel">
+            <option value="gemini-2.5-flash">gemini-2.5-flash（推奨・高速＆高精度）</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite（超高速・軽量）</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro（高精度）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="setOllamaUrl">ローカル Ollama URL <span id="ollamaStatusBadge"></span></label>
+          <input id="setOllamaUrl" type="text" placeholder="http://127.0.0.1:11434" />
+        </div>
+        <div class="field">
+          <label for="setOllamaModel">Ollama モデル（空欄なら自動選択）</label>
+          <input id="setOllamaModel" type="text" list="ollamaModelList" placeholder="例: qwen2.5:7b / gemma3:4b" />
+          <datalist id="ollamaModelList"></datalist>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-title">🏛 EDINET API v2（大量保有報告書・TOB・有報の一次データ）</div>
+        <div class="field">
+          <label for="setEdinetKey">EDINET Subscription-Key <span id="edinetKeyBadge" style="color:var(--pos)"></span></label>
+          <input id="setEdinetKey" type="password" placeholder="金融庁EDINET APIキー（任意）" autocomplete="off" />
+          <div class="field-hint">
+            未設定でも大量保有・TOB関連ニュースを補完表示します。一次書類を直接取得する場合は
+            <a href="https://api.edinet-fsa.go.jp/" target="_blank" rel="noopener">金融庁EDINET APIポータル</a>（無料）でキーを発行してください。
+          </div>
+        </div>
+        <div class="field">
+          <label for="setRefreshMin">自動更新間隔（分）</label>
+          <input id="setRefreshMin" type="number" min="2" max="120" value="10" />
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="icon-btn primary" style="flex:1;height:40px;" id="btnSaveSettings">設定を保存</button>
+        <button class="icon-btn" style="height:40px;display:none;color:var(--neg);border-color:rgba(244,63,94,0.35);" id="btnLockApp">🔒 ロック</button>
+        <button class="icon-btn" style="height:40px;" data-close="settingsModal">閉じる</button>
+      </div>
+
+      <div class="form-section">
+        <div class="section-title">📡 データソース稼働状況</div>
+        <div class="source-grid" id="sourceStatusList">読み込み中…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile / PWA Modal -->
+  <div class="modal-backdrop" id="mobileModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="スマホでアプリとして見る">
+      <div class="modal-header">
+        <div class="modal-title">📱 スマホでアプリとして使う（PWA）</div>
+        <button class="modal-close" data-close="mobileModal">✕</button>
+      </div>
+
+      <div class="qr-box">
+        <div id="mobileQrWrap">QRコード生成中…</div>
+        <div class="url-copy-row">
+          <input id="mobileUrlInput" type="text" readonly />
+          <button class="icon-btn primary" style="height:36px;" id="btnCopyUrl">コピー</button>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-title">同じWi-Fi内のスマホから今すぐ開く</div>
+        <ol class="steps-list">
+          <li>スマホをこのPCと同じWi-Fiに接続し、上のQRコードをカメラで読み取ります。</li>
+          <li><strong>iPhone (Safari)</strong>：画面下の「共有（↑）」→「<strong>ホーム画面に追加</strong>」をタップ。</li>
+          <li><strong>Android (Chrome)</strong>：右上の「⋮」→「<strong>アプリをインストール</strong>」または「ホーム画面に追加」。</li>
+        </ol>
+      </div>
+
+      <div class="form-section">
+        <div class="section-title">外出先（4G/5G）からもアプリとして使うには？</div>
+        <p style="font-size:12.5px;color:var(--text-sub);margin:0;">
+          同梱の <code>Dockerfile</code> / <code>render.yaml</code> を使って <strong>Render</strong> や <strong>Cloud Run</strong> 等にデプロイ（HTTPS化）すると、外出先でも常時アクセス＆完全なPWAアプリとして利用できます。詳しくはプロジェクト内の <code>README.md</code> をご覧ください。
+        </p>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:8px;">
+        <button class="icon-btn primary" style="flex:1;height:40px;display:none;" id="btnPwaInstall">この端末にアプリをインストール</button>
+        <button class="icon-btn" style="flex:1;height:40px;" data-close="mobileModal">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-label="パスコードロック">
+    <form class="auth-card" id="authForm">
+      <img class="auth-logo" src="/static/icons/icon.svg" alt="株レーダー" />
+      <div class="auth-title">株レーダー JP</div>
+      <div class="auth-sub">パスコードを入力してロック解除</div>
+      <input id="authPasscodeInput" class="auth-input" type="password" inputmode="text" autocomplete="current-password" placeholder="パスコード" required />
+      <div class="auth-error" id="authError"></div>
+      <button class="icon-btn primary" type="submit" id="btnAuthSubmit" style="width:100%;height:44px;font-size:14px;">ロック解除</button>
+      <div class="auth-note">一度解除すると、この端末では30日間ログイン状態が維持されます。</div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
