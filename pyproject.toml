@@ -1,7 +1,7 @@
 [project]
-name = "jp-stock-radar"
-version = "0.1.0"
-description = "日本株 適時開示・新聞・EDINET・プレスリリース統合インテリジェンス PWA"
+name = "newsre"
+version = "2.0.0"
+description = "ニュースレ — 政治経済の自動要約・注目ゲームニュース・少年/青年の日替わり注目漫画 PWA"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115.0",

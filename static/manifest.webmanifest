@@ -1,13 +1,13 @@
 {
-  "name": "株レーダー JP — 日本株ニュース＆適時開示",
-  "short_name": "株レーダー",
-  "description": "適時開示(TDnet)・新聞RSS・EDINET・PR TIMESから株価材料を自動集約＆AI分析する日本株PWA",
+  "name": "ニュースレ — 政治経済・注目ゲーム・日替わり漫画",
+  "short_name": "ニュースレ",
+  "description": "政治経済の要点要約・注目ゲームニュース・少年/青年の日替わり注目漫画をパッと読めるデイリーPWA",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0b1120",
-  "theme_color": "#0b1120",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
   "lang": "ja",
   "icons": [
     {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "jp-stock-radar-v2";
+const CACHE_NAME = "newsre-v1";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
@@ -28,6 +28,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET") return;
+  if (url.origin !== self.location.origin) return;
 
   // Never cache auth or settings endpoints
   if (url.pathname.startsWith("/api/auth/") || url.pathname.startsWith("/api/settings")) {
@@ -50,19 +51,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Stale-while-revalidate for app shell assets
+  // Network-first for app shell so UI updates propagate immediately after Render deploy
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
